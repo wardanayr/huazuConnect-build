@@ -629,7 +629,7 @@ internal static class InstallerEngine
         {
             key.SetValue("DisplayName", "huazuConnect");
             key.SetValue("DisplayVersion", Version);
-            key.SetValue("Publisher", "DeskMCP");
+            key.SetValue("Publisher", "PT ATMI BizDEC");
             key.SetValue("InstallLocation", installDir);
             key.SetValue("DisplayIcon", Path.Combine(installDir, "DeskMCP.exe"));
             key.SetValue("UninstallString", "\"" + uninstaller + "\"");
