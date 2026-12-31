@@ -9,7 +9,7 @@
     <FileVersion>0.9.17.0</FileVersion>
     <Product>huazuConnect</Product>
     <AssemblyTitle>huazuConnect Agent Desktop Host</AssemblyTitle>
-    <Description>Restricted native bridge for DeskMCP Agent Desktop virtual-desktop operations</Description>
+    <Description>Restricted native bridge for huazuConnect Agent Desktop virtual-desktop operations</Description>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
