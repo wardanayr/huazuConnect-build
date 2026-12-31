@@ -50,6 +50,10 @@ jobs:
       - name: Fast gateway tests
         run: npm run test:fast
 
+      - name: Restore release scripts before packaging
+        shell: powershell
+        run: git checkout -- scripts/build-installer.ps1 scripts/build-release-stage.ps1
+
       - name: Build unsigned Windows installer
         shell: powershell
         run: .\scripts\build-installer.ps1 -Target win-x64 -AllowAuditFindings
