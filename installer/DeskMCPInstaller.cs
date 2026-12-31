@@ -592,11 +592,11 @@ internal static class InstallerEngine
         string legacyMenu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Desktop MCP.lnk");
         try { if (File.Exists(legacyMenu)) File.Delete(legacyMenu); } catch { }
         string menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "DeskMCP.lnk");
-        CreateShortcut(menu, panel, "", installDir, "DeskMCP Control Panel");
+        CreateShortcut(menu, panel, "", installDir, "huazuConnect Control Panel");
         string legacyStartup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Desktop MCP Control Panel.lnk");
         try { if (File.Exists(legacyStartup)) File.Delete(legacyStartup); } catch { }
         string startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "huazuConnect Control Panel.lnk");
-        if (autoStart) CreateShortcut(startup, panel, "--startup", installDir, "DeskMCP Control Panel");
+        if (autoStart) CreateShortcut(startup, panel, "--startup", installDir, "huazuConnect Control Panel");
         else { try { if (File.Exists(startup)) File.Delete(startup); } catch { } }
     }
 
@@ -627,7 +627,7 @@ internal static class InstallerEngine
         string uninstaller = Path.Combine(installDir, "DeskMCPUninstaller.exe");
         using (RegistryKey key = Registry.CurrentUser.CreateSubKey(ProductKey))
         {
-            key.SetValue("DisplayName", "DeskMCP");
+            key.SetValue("DisplayName", "huazuConnect");
             key.SetValue("DisplayVersion", Version);
             key.SetValue("Publisher", "DeskMCP");
             key.SetValue("InstallLocation", installDir);
