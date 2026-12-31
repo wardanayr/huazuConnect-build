@@ -128,9 +128,9 @@ Require (Test-Path -LiteralPath $BrandIcon) 'DeskMCP brand icon is missing.'
 
 if (-not $SkipStage) {
     Write-Output 'STEP=release-stage-build'
-    $stageArgs = @('-Target', $Target)
-    if ($AllowAuditFindings) { $stageArgs += '-AllowAuditFindings' }
-    & (Join-Path $PSScriptRoot 'build-release-stage.ps1') @stageArgs
+    $stageParams = @{ Target = $Target }
+    if ($AllowAuditFindings) { $stageParams.AllowAuditFindings = $true }
+    & (Join-Path $PSScriptRoot 'build-release-stage.ps1') @stageParams
     Write-Output 'STEP=release-stage-smoke'
     & (Join-Path $PSScriptRoot 'test-release-stage.ps1') -Target $Target
 } else {
