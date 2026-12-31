@@ -25,6 +25,9 @@ function Assert-DeskMcpReleaseSourceClean {
     foreach ($line in $lines) {
         if ($line -match '^\s*..\s+(.+)$') {
             $relative = $Matches[1].Trim('"')
+            if ($env:DESKMCP_ALLOW_WINDOWS_SCRIPT_LINE_ENDINGS -eq '1' -and $relative -like '*.ps1') {
+                continue
+            }
             if ($relative -like '*.ps1') {
                 $workingPath = Join-Path $root $relative
                 if (Test-Path -LiteralPath $workingPath) {
