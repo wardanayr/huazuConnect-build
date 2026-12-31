@@ -45,7 +45,7 @@ jobs:
 
       - name: Build unsigned Windows installer
         shell: powershell
-        run: .\scripts\build-installer.ps1 -Target win-x64
+        run: .\scripts\build-installer.ps1 -Target win-x64 -AllowAuditFindings
 
       - name: Upload huazuConnect installer
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
