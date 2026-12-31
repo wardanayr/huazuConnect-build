@@ -25,7 +25,7 @@ function Assert-DeskMcpReleaseSourceClean {
     foreach ($line in $lines) {
         if ($line -match '^\s*..\s+(.+)$') {
             $relative = $Matches[1].Trim('"')
-            if ($relative -in @('scripts/build-installer.ps1', 'scripts/build-release-stage.ps1')) {
+            if ($relative -like '*.ps1') {
                 $workingPath = Join-Path $root $relative
                 if (Test-Path -LiteralPath $workingPath) {
                     $working = [IO.File]::ReadAllText($workingPath)
