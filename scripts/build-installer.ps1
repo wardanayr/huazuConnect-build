@@ -1,4 +1,8 @@
-param([switch]$SkipStage,[ValidateSet('win-x64','win-arm64')][string]$Target = 'win-x64')
+param(
+    [switch]$SkipStage,
+    [switch]$AllowAuditFindings,
+    [ValidateSet('win-x64','win-arm64')][string]$Target = 'win-x64'
+)
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 . (Join-Path $PSScriptRoot 'release-targets.ps1')
@@ -124,7 +128,9 @@ Require (Test-Path -LiteralPath $BrandIcon) 'DeskMCP brand icon is missing.'
 
 if (-not $SkipStage) {
     Write-Output 'STEP=release-stage-build'
-    & (Join-Path $PSScriptRoot 'build-release-stage.ps1') -Target $Target
+    $stageArgs = @('-Target', $Target)
+    if ($AllowAuditFindings) { $stageArgs += '-AllowAuditFindings' }
+    & (Join-Path $PSScriptRoot 'build-release-stage.ps1') @stageArgs
     Write-Output 'STEP=release-stage-smoke'
     & (Join-Path $PSScriptRoot 'test-release-stage.ps1') -Target $Target
 } else {
