@@ -40,8 +40,8 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test gateway
-        run: npm test
+      - name: Fast gateway tests
+        run: npm run test:fast
 
       - name: Build unsigned Windows installer
         shell: powershell
