@@ -15,8 +15,8 @@ using System.Threading;
 using Microsoft.Win32;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("DeskMCP Setup")]
-[assembly: AssemblyProduct("DeskMCP")]
+[assembly: AssemblyTitle("huazuConnect Setup")]
+[assembly: AssemblyProduct("huazuConnect")]
 [assembly: AssemblyVersion("0.9.17.0")]
 [assembly: AssemblyFileVersion("0.9.17.0")]
 
@@ -73,7 +73,7 @@ internal static class InstallerEngine
 
     public static bool DefaultAutoStart()
     {
-        string startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "DeskMCP Control Panel.lnk");
+        string startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "huazuConnect Control Panel.lnk");
         string legacyStartup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Desktop MCP Control Panel.lnk");
         bool existingInstall = Directory.Exists(DefaultInstallDir());
         try
@@ -90,7 +90,7 @@ internal static class InstallerEngine
         string parent = Path.GetDirectoryName(finalDir);
         Directory.CreateDirectory(parent);
         if (Directory.Exists(finalDir) && IsReparseDirectory(finalDir))
-            throw new IOException("DeskMCP install directory is a reparse point; refusing unsafe installation.");
+            throw new IOException("huazuConnect install directory is a reparse point; refusing unsafe installation.");
         RecoverInterruptedInstall(finalDir);
         string tempDir = finalDir + ".install-" + Guid.NewGuid().ToString("N");
         string backupDir = finalDir + ".backup-" + Guid.NewGuid().ToString("N");
@@ -102,26 +102,26 @@ internal static class InstallerEngine
             progress(3, "Verifying installation package…");
             ExtractPayload(tempDir, progress);
             VerifyPayload(tempDir);
-            progress(82, "Preparing DeskMCP…");
+            progress(82, "Preparing huazuConnect…");
             if (Directory.Exists(finalDir))
             {
                 StopInstalledProcesses(finalDir);
-                MoveDirectoryWithRetry(finalDir, backupDir, "back up the existing DeskMCP installation", delegate { StopInstalledProcesses(finalDir); });
+                MoveDirectoryWithRetry(finalDir, backupDir, "back up the existing huazuConnect installation", delegate { StopInstalledProcesses(finalDir); });
                 backedUp = true;
             }
             if (options.SimulateFailureAfterBackup)
                 throw new InvalidOperationException("Simulated install failure after backup.");
-            MoveDirectoryWithRetry(tempDir, finalDir, "activate the new DeskMCP installation");
+            MoveDirectoryWithRetry(tempDir, finalDir, "activate the new huazuConnect installation");
             activatedNew = true;
             if (options.SimulateFailureAfterActivation)
                 throw new InvalidOperationException("Simulated install failure after activation.");
             progress(88, "Creating shortcuts…");
             if (options.CreateShortcuts) ConfigureShortcuts(finalDir, options.AutoStart);
-            progress(93, "Registering DeskMCP…");
+            progress(93, "Registering huazuConnect…");
             if (options.RegisterUninstall) RegisterUninstaller(finalDir);
             if (backedUp) DeleteDirectoryBestEffort(backupDir);
             installCommitted = true;
-            progress(100, "DeskMCP is installed.");
+            progress(100, "huazuConnect is installed.");
         }
         catch
         {
@@ -154,7 +154,7 @@ internal static class InstallerEngine
             }
             catch
             {
-                progress(100, "DeskMCP is installed, but it could not be opened automatically.");
+                progress(100, "huazuConnect is installed, but it could not be opened automatically.");
             }
         }
     }
@@ -165,7 +165,7 @@ internal static class InstallerEngine
         string parent = Path.GetDirectoryName(finalDir);
         if (String.IsNullOrEmpty(parent) || !Directory.Exists(parent)) return;
         if (Directory.Exists(finalDir) && IsReparseDirectory(finalDir))
-            throw new IOException("DeskMCP install directory is a reparse point; refusing unsafe recovery.");
+            throw new IOException("huazuConnect install directory is a reparse point; refusing unsafe recovery.");
         string name = Path.GetFileName(finalDir);
 
         foreach (string temp in Directory.GetDirectories(parent, name + ".install-*"))
@@ -213,13 +213,13 @@ internal static class InstallerEngine
             Assembly asm = Assembly.GetExecutingAssembly();
             using (Stream input = asm.GetManifestResourceStream(PayloadResource))
             {
-                if (input == null) throw new InvalidOperationException("Embedded DeskMCP payload is missing.");
+                if (input == null) throw new InvalidOperationException("Embedded huazuConnect payload is missing.");
                 using (FileStream output = File.Create(tempZip)) input.CopyTo(output);
             }
             string expected = ReadEmbeddedText(HashResource).Trim().ToLowerInvariant();
             string actual = HashFile(tempZip);
-            if (!String.Equals(expected, actual, StringComparison.Ordinal)) throw new InvalidDataException("DeskMCP payload SHA-256 verification failed.");
-            progress(8, "Extracting DeskMCP…");
+            if (!String.Equals(expected, actual, StringComparison.Ordinal)) throw new InvalidDataException("huazuConnect payload SHA-256 verification failed.");
+            progress(8, "Extracting huazuConnect…");
             using (ZipArchive archive = ZipFile.OpenRead(tempZip))
             {
                 EnsureDiskSpaceForExtraction(destination, archive);
@@ -237,7 +237,7 @@ internal static class InstallerEngine
                         if (!String.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                         entry.ExtractToFile(target, true);
                     }
-                    if ((i % 250) == 0) progress(8 + (int)(70.0 * i / total), "Extracting DeskMCP…");
+                    if ((i % 250) == 0) progress(8 + (int)(70.0 * i / total), "Extracting huazuConnect…");
                 }
             }
         }
@@ -257,7 +257,7 @@ internal static class InstallerEngine
         {
             long requiredMb = (payloadBytes + 1024L * 1024L - 1) / (1024L * 1024L);
             long availableMb = drive.AvailableFreeSpace / (1024L * 1024L);
-            throw new IOException("DeskMCP needs at least " + requiredMb + " MB free on " + drive.Name + "; only " + availableMb + " MB is available.");
+            throw new IOException("huazuConnect needs at least " + requiredMb + " MB free on " + drive.Name + "; only " + availableMb + " MB is available.");
         }
     }
 
@@ -595,7 +595,7 @@ internal static class InstallerEngine
         CreateShortcut(menu, panel, "", installDir, "DeskMCP Control Panel");
         string legacyStartup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Desktop MCP Control Panel.lnk");
         try { if (File.Exists(legacyStartup)) File.Delete(legacyStartup); } catch { }
-        string startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "DeskMCP Control Panel.lnk");
+        string startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "huazuConnect Control Panel.lnk");
         if (autoStart) CreateShortcut(startup, panel, "--startup", installDir, "DeskMCP Control Panel");
         else { try { if (File.Exists(startup)) File.Delete(startup); } catch { } }
     }
@@ -796,7 +796,7 @@ internal sealed class InstallerForm : Form
 
     public InstallerForm()
     {
-        Text = "DeskMCP Setup";
+        Text = "huazuConnect Setup";
         ClientSize = new Size(600, 390);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -821,7 +821,7 @@ internal sealed class InstallerForm : Form
         hero.Controls.Add(brand);
 
         Label title = new Label();
-        title.Text = "DeskMCP";
+        title.Text = "huazuConnect";
         title.ForeColor = Color.White;
         title.Font = new Font("Segoe UI Semibold", 23F, FontStyle.Bold);
         title.AutoSize = true;
@@ -869,7 +869,7 @@ internal sealed class InstallerForm : Form
         Controls.Add(installHint);
 
         autoStart = new ModernCheckBox();
-        autoStart.Text = "Start DeskMCP with Windows";
+        autoStart.Text = "Start huazuConnect with Windows";
         autoStart.Checked = InstallerEngine.DefaultAutoStart();
         autoStart.AutoSize = false;
         autoStart.Width = 300;
@@ -878,7 +878,7 @@ internal sealed class InstallerForm : Form
         Controls.Add(autoStart);
 
         launchAfter = new ModernCheckBox();
-        launchAfter.Text = "Open DeskMCP after installation";
+        launchAfter.Text = "Open huazuConnect after installation";
         launchAfter.Checked = true;
         launchAfter.AutoSize = false;
         launchAfter.Width = 300;
@@ -952,7 +952,7 @@ internal sealed class InstallerForm : Form
             {                ExitCode = 2;
                 progress.Value = 0;
                 status.Text = "Installation failed";
-                MessageBox.Show("DeskMCP could not be installed.\n\n" + ev.Error.Message, "DeskMCP Setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("huazuConnect could not be installed.\n\n" + ev.Error.Message, "huazuConnect Setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 installButton.Enabled = true;
                 cancelButton.Enabled = true;
                 autoStart.Enabled = true;
@@ -961,7 +961,7 @@ internal sealed class InstallerForm : Form
             }
             ExitCode = 0;
             progress.Value = 100;
-            status.Text = "DeskMCP is installed.";
+            status.Text = "huazuConnect is installed.";
             installButton.Text = "Done";
             installButton.Enabled = true;
             installButton.Click -= InstallButtonClick;
@@ -1039,7 +1039,7 @@ internal static class InstallerProgram
             if (!acquired)
             {
                 if (!(args.Length > 0 && args[0].StartsWith("--", StringComparison.Ordinal)))
-                    MessageBox.Show("DeskMCP Setup is already running.", "DeskMCP Setup", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("huazuConnect Setup is already running.", "huazuConnect Setup", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 11;
             }
             try
