@@ -75,6 +75,8 @@ internal static class InstallerEngine
     {
         string startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "huazuConnect Control Panel.lnk");
         string legacyStartup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Desktop MCP Control Panel.lnk");
+        string oldBrandedStartup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "DeskMCP Control Panel.lnk");
+        try { if (File.Exists(oldBrandedStartup)) File.Delete(oldBrandedStartup); } catch { }
         bool existingInstall = Directory.Exists(DefaultInstallDir());
         try
         {
@@ -590,10 +592,14 @@ internal static class InstallerEngine
     {
         string panel = Path.Combine(installDir, "DeskMCP.exe");
         string legacyMenu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Desktop MCP.lnk");
+        string oldBrandedMenu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "DeskMCP.lnk");
+        try { if (File.Exists(oldBrandedMenu)) File.Delete(oldBrandedMenu); } catch { }
         try { if (File.Exists(legacyMenu)) File.Delete(legacyMenu); } catch { }
-        string menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "DeskMCP.lnk");
+        string menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "huazuConnect.lnk");
         CreateShortcut(menu, panel, "", installDir, "huazuConnect Control Panel");
         string legacyStartup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Desktop MCP Control Panel.lnk");
+        string oldBrandedStartup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "DeskMCP Control Panel.lnk");
+        try { if (File.Exists(oldBrandedStartup)) File.Delete(oldBrandedStartup); } catch { }
         try { if (File.Exists(legacyStartup)) File.Delete(legacyStartup); } catch { }
         string startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "huazuConnect Control Panel.lnk");
         if (autoStart) CreateShortcut(startup, panel, "--startup", installDir, "huazuConnect Control Panel");
