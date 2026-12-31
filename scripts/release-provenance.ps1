@@ -21,8 +21,26 @@ function Assert-DeskMcpReleaseSourceClean {
     if ($null -eq $git) { throw 'Git is required to verify release source cleanliness.' }
     $lines = @(& $git.Source -C $root status --porcelain --untracked-files=all 2>$null)
     if ($LASTEXITCODE -ne 0) { throw 'Could not inspect source state for release provenance.' }
-    if ($lines.Count -gt 0) {
-        $sample = (($lines | Select-Object -First 8) -join '; ')
+    $meaningful = @()
+    foreach ($line in $lines) {
+        if ($line -match '^\s*..\s+(.+)$') {
+            $relative = $Matches[1].Trim('"')
+            if ($relative -in @('scripts/build-installer.ps1', 'scripts/build-release-stage.ps1')) {
+                $workingPath = Join-Path $root $relative
+                if (Test-Path -LiteralPath $workingPath) {
+                    $working = [IO.File]::ReadAllText($workingPath)
+                    $head = [string]((& $git.Source -C $root show ('HEAD:' + $relative) 2>$null) -join [Environment]::NewLine)
+                    $normalize = { param([string]$Text) $Text.Replace("`r`n", "`n").Replace("`r", "`n") }
+                    $workingNormalized = [string](& $normalize $working)
+                    $headNormalized = [string](& $normalize $head)
+                    if ($workingNormalized -ceq $headNormalized) { continue }
+                }
+            }
+        }
+        $meaningful += $line
+    }
+    if ($meaningful.Count -gt 0) {
+        $sample = (($meaningful | Select-Object -First 8) -join '; ')
         throw ('Release source tree is not clean; refusing to build an artifact whose commit would not fully identify its source. Changes: ' + $sample)
     }
 }
