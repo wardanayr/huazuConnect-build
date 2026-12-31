@@ -3,6 +3,10 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <AssemblyName>DeskMCP</AssemblyName>
+    <Product>huazuConnect</Product>
+    <AssemblyTitle>huazuConnect</AssemblyTitle>
+    <Description>huazuConnect desktop control panel</Description>
+    <Company>PT ATMI BizDEC</Company>
     <RootNamespace>DeskMCP.ControlPanel</RootNamespace>
     <Version>0.9.17</Version>
     <AssemblyVersion>0.9.17.0</AssemblyVersion>
