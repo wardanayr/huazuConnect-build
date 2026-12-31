@@ -29,13 +29,13 @@ internal static class UninstallExecution
         if (!quiet)
         {
             DialogResult answer = MessageBox.Show(
-                "Remove DeskMCP from this Windows account?\n\nYour settings, secrets, logs and workspace are kept by default.",
-                "Uninstall DeskMCP",
+                "Remove huazuConnect from this Windows account?\n\nYour settings, secrets, logs and workspace are kept by default.",
+                "Uninstall huazuConnect",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
             if (answer != DialogResult.Yes) return 1;
             purge = MessageBox.Show(
-                "Also remove DeskMCP user data?\n\nChoose No to keep settings, secrets, logs and workspace.",
+                "Also remove huazuConnect user data?\n\nChoose No to keep settings, secrets, logs and workspace.",
                 "Remove user data?",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning) == DialogResult.Yes;
@@ -45,8 +45,10 @@ internal static class UninstallExecution
             StopInstalledProcesses(installDir);
             if (!testMode)
             {
+                DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "huazuConnect Control Panel.lnk"));
                 DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "DeskMCP Control Panel.lnk"));
                 DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Desktop MCP Control Panel.lnk"));
+                DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "huazuConnect.lnk"));
                 DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "DeskMCP.lnk"));
                 DeleteIfExists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Desktop MCP.lnk"));
                 try { Registry.CurrentUser.DeleteSubKeyTree(ProductKey, false); } catch { }
@@ -58,8 +60,8 @@ internal static class UninstallExecution
         {
             if (!quiet)
                 MessageBox.Show(
-                    "DeskMCP could not be fully uninstalled.\n\n" + ex.Message,
-                    "Uninstall DeskMCP",
+                    "huazuConnect could not be fully uninstalled.\n\n" + ex.Message,
+                    "Uninstall huazuConnect",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             return 2;
