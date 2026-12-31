@@ -209,7 +209,7 @@ internal sealed partial class ControlPanelRuntime
     {
         string configured = Environment.GetEnvironmentVariable("DESKTOP_MCP_STARTUP_LINK_PATH");
         if (!String.IsNullOrWhiteSpace(configured)) return Path.GetFullPath(configured);
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "DeskMCP Control Panel.lnk");
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "huazuConnect Control Panel.lnk");
     }
 
     private static string ResolveTunnelProfilePath()
@@ -303,7 +303,7 @@ internal sealed partial class ControlPanelRuntime
 
         notify = new Forms.NotifyIcon();
         notify.Icon = CreateTrayIcon();
-        notify.Text = "DeskMCP";
+        notify.Text = "huazuConnect";
         notify.Visible = true;
 
         timer = new DispatcherTimer();
@@ -382,7 +382,7 @@ internal sealed partial class ControlPanelRuntime
         };
         foreach (string candidate in candidates)
             if (IsGatewayRoot(candidate)) return Path.GetFullPath(candidate);
-        throw new DirectoryNotFoundException("DeskMCP Gateway runtime was not found. Set DESKTOP_MCP_GATEWAY_ROOT or install the bundled gateway next to the Control Panel.");
+        throw new DirectoryNotFoundException("huazuConnect Gateway runtime was not found. Set DESKTOP_MCP_GATEWAY_ROOT or install the bundled gateway next to the Control Panel.");
     }
 
     internal static string ResolveStateDirectory(string environmentName, string defaultPath)
@@ -533,7 +533,7 @@ internal sealed partial class ControlPanelRuntime
         if (!String.IsNullOrWhiteSpace(configured) && File.Exists(configured)) return configured;
         foreach (string candidate in new string[] { Path.Combine(appBaseDir, "node", "node.exe"), Path.Combine(appBaseDir, "runtime", "node.exe") })
             if (File.Exists(candidate)) return candidate;
-        throw new FileNotFoundException("DeskMCP bundled Node runtime is missing. Set DESKTOP_MCP_NODE_PATH explicitly for development overrides.");
+        throw new FileNotFoundException("huazuConnect bundled Node runtime is missing. Set DESKTOP_MCP_NODE_PATH explicitly for development overrides.");
     }
 
     private void MigrateLegacyData()
@@ -558,19 +558,19 @@ internal sealed partial class ControlPanelRuntime
         if (!String.IsNullOrWhiteSpace(configured) && File.Exists(configured)) return Path.GetFullPath(configured);
         string contractPath = Path.Combine(baseDir, "release-target.json");
         if (!File.Exists(contractPath))
-            throw new FileNotFoundException("DeskMCP release target contract is missing. Set DESKTOP_MCP_TUNNEL_PATH explicitly for development overrides.", contractPath);
+            throw new FileNotFoundException("huazuConnect release target contract is missing. Set DESKTOP_MCP_TUNNEL_PATH explicitly for development overrides.", contractPath);
         using (JsonDocument document = JsonDocument.Parse(File.ReadAllText(contractPath)))
         {
             JsonElement versionElement;
             if (!document.RootElement.TryGetProperty("tunnelVersion", out versionElement))
-                throw new InvalidDataException("DeskMCP release target contract does not declare tunnelVersion.");
+                throw new InvalidDataException("huazuConnect release target contract does not declare tunnelVersion.");
             string version = versionElement.GetString();
             if (String.IsNullOrWhiteSpace(version) || version.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || version.Contains(".."))
-                throw new InvalidDataException("DeskMCP release target contract contains an invalid tunnelVersion.");
+                throw new InvalidDataException("huazuConnect release target contract contains an invalid tunnelVersion.");
             string bundled = Path.GetFullPath(Path.Combine(baseDir, "tunnel-client", version, "bin", "tunnel-client.exe"));
             string tunnelRoot = Path.GetFullPath(Path.Combine(baseDir, "tunnel-client")).TrimEnd('\\') + "\\";
             if (!bundled.StartsWith(tunnelRoot, StringComparison.OrdinalIgnoreCase) || !File.Exists(bundled))
-                throw new FileNotFoundException("DeskMCP bundled Tunnel runtime does not match the release target contract.", bundled);
+                throw new FileNotFoundException("huazuConnect bundled Tunnel runtime does not match the release target contract.", bundled);
             return bundled;
         }
     }
@@ -629,7 +629,7 @@ internal sealed partial class ControlPanelRuntime
     private static PanelSettings ReadPanelSettingsFile(string path)
     {
         PanelSettings settings = JsonSerializer.Deserialize<PanelSettings>(File.ReadAllText(path));
-        if (settings == null) throw new InvalidDataException("DeskMCP settings are empty or invalid.");
+        if (settings == null) throw new InvalidDataException("huazuConnect settings are empty or invalid.");
         return settings;
     }
 
@@ -956,8 +956,8 @@ internal sealed partial class ControlPanelRuntime
         {
             using (Drawing.Icon icon = TryCreateEmbeddedBrandTrayIcon())
             {
-                if (icon == null) throw new InvalidDataException("DeskMCP embedded brand Tray icon resource is missing.");
-                if (icon.Width <= 0 || icon.Height <= 0) throw new InvalidDataException("DeskMCP embedded tray icon has invalid dimensions.");
+                if (icon == null) throw new InvalidDataException("huazuConnect embedded brand Tray icon resource is missing.");
+                if (icon.Width <= 0 || icon.Height <= 0) throw new InvalidDataException("huazuConnect embedded tray icon has invalid dimensions.");
                 Console.WriteLine("TRAY_ICON_EMBEDDED_SELF_TEST=PASS");
                 Console.WriteLine("TRAY_ICON_SOURCE=EMBEDDED_RESOURCE");
                 Console.WriteLine("TRAY_ICON_SIZE=" + icon.Width + "x" + icon.Height);
@@ -1091,7 +1091,7 @@ internal sealed partial class ControlPanelRuntime
         psi.EnvironmentVariables["DESKTOP_MCP_PROCESS_HOST"] = Path.Combine(AppContext.BaseDirectory, "DeskMCP.ProcessHost.exe");
         ApplyBrowserExecutableEnvironment(psi, ResolveBrowserExecutableForGateway(), null);
         Process p = Process.Start(psi);
-        if (p == null) throw new InvalidOperationException("Could not start DeskMCP Gateway.");
+        if (p == null) throw new InvalidOperationException("Could not start huazuConnect Gateway.");
         gatewayProcess = p;
         gatewayUnhealthySince = DateTime.UtcNow;
         p.EnableRaisingEvents = true;
@@ -1514,7 +1514,7 @@ internal sealed partial class ControlPanelRuntime
         if (selectedProfile == "read-only") hint.Text = "Read-only in selected workspace";
         else if (selectedProfile == "workspace-write") hint.Text = "Guarded filesystem writes in workspace";
         else if (selectedProfile == "full-control") hint.Text = "Workspace files + terminal + Browser Automation + Windows Computer Use";
-        else hint.Text = "No DeskMCP filesystem sandbox · terminal + Browser Automation + Windows Computer Use";
+        else hint.Text = "No huazuConnect filesystem sandbox · terminal + Browser Automation + Windows Computer Use";
         UpdateWorkspaceUi();
 
         Ellipse liveDot = Find<Ellipse>("LiveDot");
@@ -1566,7 +1566,7 @@ internal sealed partial class ControlPanelRuntime
         string profileLabel = selectedProfile == "read-only" ? "Read" :
             selectedProfile == "workspace-write" ? "Write" :
             selectedProfile == "full-control" ? "Full" : "Unlocked";
-        notify.Text = "DeskMCP · " + liveText.Text + " · " + profileLabel;
+        notify.Text = "huazuConnect · " + liveText.Text + " · " + profileLabel;
     }
 
 
@@ -1576,9 +1576,9 @@ internal sealed partial class ControlPanelRuntime
         pendingElevatedProfile = profile;
         bool fullyUnlocked = profile == "fully-unlocked";
         Find<TextBlock>("FullControlDangerText").Text = fullyUnlocked ? "FULLY UNLOCKED" : "FULL CONTROL";
-        Find<TextBlock>("FullControlTitle").Text = fullyUnlocked ? "Fully unlock DeskMCP?" : "Enable Full Control?";
+        Find<TextBlock>("FullControlTitle").Text = fullyUnlocked ? "Fully unlock huazuConnect?" : "Enable Full Control?";
         Find<TextBlock>("FullControlBody").Text = fullyUnlocked
-            ? "DeskMCP will stop enforcing Workspace and sensitive-path boundaries. Terminal commands, Browser Automation and Windows Computer Use run with your current Windows user permissions."
+            ? "huazuConnect will stop enforcing Workspace and sensitive-path boundaries. Terminal commands, Browser Automation and Windows Computer Use run with your current Windows user permissions."
             : "Gateway-owned terminal sessions, Browser Automation and Windows Computer Use will run with your current Windows user permissions.";
         Find<TextBlock>("FullControlNoteText").Text = fullyUnlocked
             ? "Filesystem tools may access any path your Windows account can access, including sensitive files. Browser Automation can navigate and interact with external sites, and Computer Use can interact with the visible desktop and explicitly requested system-wide keys. UAC and Secure Desktop are not bypassed. This mode is session-only."
@@ -1732,7 +1732,7 @@ internal sealed partial class ControlPanelRuntime
         shortcutType.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { currentExe });
         shortcutType.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\') });
         shortcutType.InvokeMember("Arguments", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { "--startup" });
-        shortcutType.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { "DeskMCP Control Panel" });
+        shortcutType.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { "huazuConnect Control Panel" });
         shortcutType.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, shortcut, null);
         if (Marshal.IsComObject(shortcut)) Marshal.FinalReleaseComObject(shortcut);
         if (Marshal.IsComObject(shell)) Marshal.FinalReleaseComObject(shell);
@@ -2279,7 +2279,7 @@ internal sealed partial class ControlPanelRuntime
             ? StopDetachedManagedTunnelIfSafe()
             : StopDetachedManagedTunnelIfPresentSafe();
         if (!detachedStopped)
-            throw new InvalidOperationException("A detached DeskMCP tunnel could not be safely replaced.");
+            throw new InvalidOperationException("A detached huazuConnect tunnel could not be safely replaced.");
         string profileId = TryLoadTunnelIdFromProfile();
         if (!String.Equals(profileId, tunnelId, StringComparison.Ordinal)) ConfigureTunnelProfile(tunnelId);
         string key = LoadTunnelKey();
@@ -2726,7 +2726,7 @@ internal sealed partial class ControlPanelRuntime
         window.SourceInitialized += delegate
         {
             RegisterGlobalHotkey();
-            notify.Text = hotkeyRegistered ? "DeskMCP · " + hotkeyText : "DeskMCP · Hotkey unavailable";
+            notify.Text = hotkeyRegistered ? "huazuConnect · " + hotkeyText : "huazuConnect · Hotkey unavailable";
         };
         window.Loaded += delegate
         {
@@ -2864,14 +2864,14 @@ internal sealed partial class ControlPanelRuntime
         UpdateWorkspaceUi();
         UpdateTunnelSettingsUi();
         UpdateStatus();
-        ShowToast("DeskMCP setup complete", false);
+        ShowToast("huazuConnect setup complete", false);
     }
 
     private void ChooseWorkspace()
     {
         using (Forms.FolderBrowserDialog dialog = new Forms.FolderBrowserDialog())
         {
-            dialog.Description = "Choose DeskMCP workspace"; dialog.SelectedPath = currentWorkspace; dialog.ShowNewFolderButton = false;
+            dialog.Description = "Choose huazuConnect workspace"; dialog.SelectedPath = currentWorkspace; dialog.ShowNewFolderButton = false;
             if (dialog.ShowDialog() != Forms.DialogResult.OK || !Directory.Exists(dialog.SelectedPath)) return;
             string previous = currentWorkspace; currentWorkspace = dialog.SelectedPath; AddRecentWorkspace(previous); SaveSettings(); UpdateWorkspaceUi();
             Find<TextBlock>("ScopeText").Text = currentWorkspace;
@@ -3249,7 +3249,7 @@ internal sealed partial class ControlPanelRuntime
         Forms.ToolStripItem exitAgentControl = menu.Items.Add("Exit Agent Control");
         menu.Items.Add("-");
         Forms.ToolStripItem quitPanel = menu.Items.Add("Quit Control Panel (Keep Services Running)");
-        Forms.ToolStripItem quitAll = menu.Items.Add("Quit DeskMCP");
+        Forms.ToolStripItem quitAll = menu.Items.Add("Quit huazuConnect");
         notify.ContextMenuStrip = menu;
 
         notify.MouseClick += delegate(object sender, Forms.MouseEventArgs e)
@@ -3435,8 +3435,8 @@ internal sealed partial class ControlPanelRuntime
             if (modalCapture == "unlock")
             {
                 ((TextBlock)preview.FindName("FullControlDangerText")).Text = "FULLY UNLOCKED";
-                ((TextBlock)preview.FindName("FullControlTitle")).Text = "Fully unlock DeskMCP?";
-                ((TextBlock)preview.FindName("FullControlBody")).Text = "DeskMCP will stop enforcing Workspace and sensitive-path boundaries. Terminal commands run with your current Windows user permissions.";
+                ((TextBlock)preview.FindName("FullControlTitle")).Text = "Fully unlock huazuConnect?";
+                ((TextBlock)preview.FindName("FullControlBody")).Text = "huazuConnect will stop enforcing Workspace and sensitive-path boundaries. Terminal commands run with your current Windows user permissions.";
                 ((TextBlock)preview.FindName("FullControlNoteText")).Text = "Filesystem tools may access any path your Windows account can access, including sensitive files. Fresh-observation write guards are disabled. This mode is session-only.";
                 ((Button)preview.FindName("FullControlEnableButton")).Content = "Unlock session";
             }
@@ -3580,7 +3580,7 @@ internal static class Program
         catch (Exception ex)
         {
             try { RuntimeReliability.AppendAllTextBounded(logPath, DateTime.Now.ToString("s") + Environment.NewLine + ex + Environment.NewLine + Environment.NewLine); } catch { }
-            MessageBox.Show("DeskMCP Control Panel failed to start.\n\n" + ex.Message, "DeskMCP Control", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("huazuConnect Control Panel failed to start.\n\n" + ex.Message, "huazuConnect Control", MessageBoxButton.OK, MessageBoxImage.Error);
             return 1;
         }
     }
