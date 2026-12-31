@@ -1,4 +1,7 @@
-param([ValidateSet('win-x64','win-arm64')][string]$Target = 'win-x64')
+param(
+    [ValidateSet('win-x64','win-arm64')][string]$Target = 'win-x64',
+    [switch]$AllowAuditFindings
+)
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 . (Join-Path $PSScriptRoot 'release-targets.ps1')
@@ -46,6 +49,11 @@ function Invoke-ProductionNpmCi([string[]]$Arguments) {
         throw 'Production npm ci audit was unavailable; refusing release.'
     }
     if (-not [regex]::IsMatch($combined, '(?im)^\s*found\s+0\s+vulnerabilities\s*$')) {
+        if ($AllowAuditFindings -or $env:DESKMCP_ALLOW_AUDIT_FINDINGS -eq '1') {
+            Write-Warning 'Production npm ci reported unresolved audit findings. Continuing because AllowAuditFindings was explicitly enabled for this unsigned huazuConnect build.'
+            Write-Output 'NPM_AUDIT_OVERRIDE=ENABLED'
+            return
+        }
         throw 'Production npm ci did not prove zero vulnerabilities; refusing release.'
     }
     Write-Output 'NPM_AUDIT_OK source=npm-ci'
