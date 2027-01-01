@@ -36,6 +36,13 @@ s = s.replace('com.carriez.flutter_hbb.DEBUG_BOOT_COMPLETED', 'online.huazu.huaz
 s = s.replace('android:label="RustDesk"', 'android:label="@string/app_name"')
 s = s.replace('android:label="RustDesk Input"', 'android:label="huazuConnect Input"')
 p.write_text(s)
+p = root / "src/flutter_ffi.rs"
+s = p.read_text()
+needle = '    #[cfg(target_os = "android")]\\n    {\\n        // flexi_logger can\\'t work when android_logger initialized.\\n'
+insert = '    #[cfg(target_os = "android")]\\n    {\\n        *config::APP_NAME.write().unwrap() = "huazuConnect".to_owned();\\n    }\\n    #[cfg(target_os = "android")]\\n    {\\n        // flexi_logger can\\'t work when android_logger initialized.\\n'
+if needle in s:
+    p.write_text(s.replace(needle, insert, 1))
+
 p = root / "flutter/android/app/src/main/res/values/strings.xml"
 s = p.read_text().replace('<string name="app_name">RustDesk</string>', '<string name="app_name">huazuConnect</string>')
 s = s.replace("RustDesk screen sharing", "huazuConnect screen sharing").replace("Keeps the RustDesk remote desktop host", "Keeps the huazuConnect remote desktop host")
